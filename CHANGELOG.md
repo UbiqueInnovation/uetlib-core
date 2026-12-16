@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 3.2.0
+
+- Add `StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` to base `JsonMapper` to have failing JSON included in parse
+  failures.
+
 ## 3.1.0
 
 - `uetlib-parent` updated to
