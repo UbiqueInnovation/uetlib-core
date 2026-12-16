@@ -2,6 +2,7 @@ package ch.uetlib.core.jackson;
 
 import ch.uetlib.core.openenum.jackson.OpenEnumModule;
 
+import tools.jackson.core.StreamReadFeature;
 import tools.jackson.databind.JacksonModule;
 import tools.jackson.databind.cfg.DateTimeFeature;
 import tools.jackson.databind.cfg.EnumFeature;
@@ -63,6 +64,8 @@ public final class JsonMapperUtils {
     }
 
     public static void configureBase(final JsonMapper.Builder jsonMapperBuilder) {
+        // Include source details in parse errors.
+        jsonMapperBuilder.enable(StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION);
         JsonMapperUtils.configureDateTime(jsonMapperBuilder);
         JsonMapperUtils.configureEnum(jsonMapperBuilder);
         JsonMapperUtils.configureVersion(jsonMapperBuilder);
