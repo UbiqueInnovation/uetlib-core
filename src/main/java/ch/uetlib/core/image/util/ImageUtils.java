@@ -43,6 +43,65 @@ public final class ImageUtils {
         }
     }
 
+    /**
+     * Like {@link #imageFromBytes(byte[])}, but an image with more than {@code maxPixels} pixels is
+     * subsampled while decoding, so the full-size image never exists in memory. The result is
+     * smaller than the original then, but has the same aspect ratio (up to rounding) and the exif
+     * orientation applied.
+     *
+     * <p>Be sure to call {@link BufferedImage#flush} once you don't need the image anymore.
+     *
+     * @param maxPixels the maximum number of pixels (width * height) to decode without subsampling
+     */
+    public static BufferedImage imageFromBytes(final byte[] imageBytes, final long maxPixels)
+            throws IOException, ImageProcessingException {
+        if (maxPixels <= 0) {
+            throw new IllegalArgumentException("maxPixels must be positive: " + maxPixels);
+        }
+
+        final ExifTransform.ImageInformation imageInfo;
+        try (final var imageStreamForImageInfo = new ByteArrayInputStream(imageBytes)) {
+            imageInfo = ExifTransform.readImageInformation(imageStreamForImageInfo);
+        }
+
+        try (final var imageInputStream =
+                ImageIO.createImageInputStream(new ByteArrayInputStream(imageBytes))) {
+            final var readers =
+                    imageInputStream != null ? ImageIO.getImageReaders(imageInputStream) : null;
+            if (readers == null || !readers.hasNext()) {
+                throw new IOException("No image reader found for the image");
+            }
+
+            final var reader = readers.next();
+            try {
+                reader.setInput(imageInputStream, true, true);
+                final var readParam = reader.getDefaultReadParam();
+                final long pixels = (long) reader.getWidth(0) * reader.getHeight(0);
+                if (pixels > maxPixels) {
+                    final int subsampling = (int) Math.ceil(Math.sqrt((double) pixels / maxPixels));
+                    readParam.setSourceSubsampling(subsampling, subsampling, 0, 0);
+                }
+                final var image = reader.read(0, readParam);
+
+                // the transformation depends on the size of the image it is applied to
+                final var decodedImageInfo =
+                        new ExifTransform.ImageInformation(
+                                imageInfo.orientation(), image.getWidth(), image.getHeight());
+                final var transformedImage =
+                        ExifTransform.transformImage(
+                                image,
+                                ExifTransform.getExifTransformation(decodedImageInfo),
+                                decodedImageInfo);
+                if (!transformedImage.equals(image)) {
+                    image.flush();
+                }
+                return transformedImage;
+            } finally {
+                reader.dispose();
+            }
+        }
+    }
+
     public static byte[] imageToBytes(final BufferedImage image, final String formatName)
             throws IOException {
         try (final var outputStream = new ByteArrayOutputStream()) {

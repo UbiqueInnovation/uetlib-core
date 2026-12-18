@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## 3.2.1
+
+- `ExifTransform.transformImage` returns the given image itself instead of a full-size copy if there is nothing
+  to transform (e.g. orientation 1).
+- Add `ImageUtils.imageFromBytes(byte[], long maxPixels)`, which subsamples images with more than `maxPixels`
+  pixels while decoding, so very large images don't have to fit into memory.
+
 ## 3.2.0
 
 - Add `StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` to base `JsonMapper` to have failing JSON included in parse
@@ -368,7 +375,7 @@ separately. Use `:dryRun` instead of `:run` to preview a patch.
     record Combined(
         @JsonUnwrapped(prefix = "pre:", suffix = ":suf")
             @JsonLocalizedValue(keySerialization = SerializationMethod.UPPERCASE)
-            LocalizedValue<String> name) {}  
+            LocalizedValue<String> name) {}
     ```
 
 ### Breaking Changes
