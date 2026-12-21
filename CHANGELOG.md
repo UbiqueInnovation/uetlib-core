@@ -2,7 +2,9 @@
 
 ## Unreleased
 
-- Fix `ProcessUtils.executeProcess` to drain stdout and stderr eagerly on background threads (preventing pipe-buffer deadlocks) and terminate timed-out processes and their descendants before collecting output.
+- Fix `ProcessUtils.executeProcess` to drain stdout and stderr on background threads (preventing pipe-buffer
+  deadlocks), terminate timed-out processes and their descendants, and no longer block if a descendant keeps a pipe
+  open (the output captured so far is returned). Failing to read the output now throws an `IOException`.
 
 ## 3.2.1
 
