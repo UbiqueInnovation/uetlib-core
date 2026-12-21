@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Unreleased
+
+- Fix `ProcessUtils.executeProcess` to drain stdout and stderr eagerly on background threads (preventing pipe-buffer deadlocks) and terminate timed-out processes and their descendants before collecting output.
+
 ## 3.2.1
 
 - `ExifTransform.transformImage` returns the given image itself instead of a full-size copy if there is nothing
