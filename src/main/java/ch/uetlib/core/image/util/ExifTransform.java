@@ -99,10 +99,18 @@ public final class ExifTransform {
         return t;
     }
 
+    /**
+     * Applies the given transformation to the image. If there is nothing to transform (e.g. the
+     * orientation is 1), the given image itself is returned instead of a full-size copy.
+     */
     public static BufferedImage transformImage(
             final BufferedImage image,
             final AffineTransform transform,
             final ImageInformation info) {
+        if (transform.isIdentity()) {
+            return image;
+        }
+
         final var op = new AffineTransformOp(transform, AffineTransformOp.TYPE_BICUBIC);
         // make sure to pick the correct destination image size, based on the
         // transformation.
