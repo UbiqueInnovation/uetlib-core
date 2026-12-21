@@ -4,6 +4,8 @@
 
 - `ExifTransform.transformImage` returns the given image itself instead of a full-size copy if there is nothing
   to transform (e.g. orientation 1).
+- `ImageUtils.scaleAndFlush` scales with `Scalr.Method.ULTRA_QUALITY` to avoid aliasing when images
+  are reduced by more than a factor of 2. (Scaling takes more CPU now.)
 - Add `ImageUtils.imageFromBytes(byte[], long maxPixels)`, which subsamples images with more than `maxPixels`
   pixels while decoding, so very large images don't have to fit into memory.
 

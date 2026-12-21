@@ -165,7 +165,12 @@ public final class ImageUtils {
     public static BufferedImage scaleAndFlush(
             final BufferedImage originalImage, final int imageSize) {
 
-        final var scaledImage = Scalr.resize(originalImage, imageSize);
+        /*
+         Scales the image in incremental steps ({@link Scalr.Method#ULTRA_QUALITY}). The default
+         method of Scalr picks a single bilinear step for target sizes from 800 pixels, which aliases
+         (looks pixelated) if the image is reduced by more than about a factor of 2.
+        */
+        final var scaledImage = Scalr.resize(originalImage, Scalr.Method.ULTRA_QUALITY, imageSize);
         originalImage.flush();
 
         return scaledImage;
