@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 3.3.0
+
+- `jakarta.persistence-api` is now optional: Services without JPA log `No valid providers found`. on every startup
+  because we pull in the API.
+
 ## 3.2.1
 
 - `ExifTransform.transformImage` returns the given image itself instead of a full-size copy if there is nothing
