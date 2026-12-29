@@ -16,7 +16,18 @@ public class InputDataLoaderServiceMapper<T, R> implements InputDataLoaderServic
     }
 
     @Override
-    public DataAndInput<R> loadData() throws IOException {
-        return service.loadData().map(mapper);
+    public DataAndFileProvider<R> loadData() throws IOException {
+        final var loaded = service.loadData();
+        try {
+            return loaded.map(mapper);
+        } catch (final Throwable e) {
+            // The caller gets nothing to close, so the files have to be closed here.
+            try {
+                loaded.close();
+            } catch (final IOException closeException) {
+                e.addSuppressed(closeException);
+            }
+            throw e;
+        }
     }
 }

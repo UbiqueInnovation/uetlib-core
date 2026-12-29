@@ -17,7 +17,9 @@ public class InputCollectionLoaderServiceMapper<T, R> implements InputCollection
     }
 
     @Override
-    public DataAndInput<Collection<R>> loadData() throws IOException {
-        return service.loadData().map(collection -> collection.stream().map(mapper).toList());
+    public DataAndFileProvider<Collection<R>> loadData() throws IOException {
+        return new InputDataLoaderServiceMapper<Collection<T>, Collection<R>>(
+                        service, collection -> collection.stream().map(mapper).toList())
+                .loadData();
     }
 }
