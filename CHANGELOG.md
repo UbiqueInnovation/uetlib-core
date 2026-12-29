@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## 4.0.0
+
+### Breaking Changes
+
+- `InputDataLoaderService.loadData()` and `InputCollectionLoaderService.loadData()` return `DataAndFileProvider`
+  instead of the deprecated `DataAndInput`. The caller has to close the result:
+    - `new DataAndInput<>(data)` -> `DataAndFileProvider.of(data)`
+    - `new DataAndInput<>(data, ByteFile.fromBytes(bytes, name, contentType))` ->
+      `DataAndFileProvider.of(data, name, FileProvider.of(bytes))`
+
 ## 3.2.1
 
 - `ExifTransform.transformImage` returns the given image itself instead of a full-size copy if there is nothing
